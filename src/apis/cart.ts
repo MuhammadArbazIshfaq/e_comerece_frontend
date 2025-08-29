@@ -1,0 +1,27 @@
+import { gql } from "@apollo/client";
+
+export const GET_CART = gql`
+  query GetCart {
+    myCart {
+      id
+      items {
+        id
+        quantity
+        product {
+          id
+          name
+          price
+        }
+      }
+    }
+  }
+`;
+
+export const PLACE_ORDER = gql`
+  mutation PlaceOrder {
+    placeOrder {
+      id
+      status
+    }
+  }
+`;
