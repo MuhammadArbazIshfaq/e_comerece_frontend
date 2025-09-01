@@ -9,6 +9,7 @@ type MeData = {
     id: string;
     name: string;
     email: string;
+    role?: string;
   };
 };
 
@@ -20,8 +21,8 @@ export const useAuthInit = () => {
 
   useEffect(() => {
     if (data?.me) {
-      const { id, name, email } = data.me;
-      dispatch(setUser({ id, name, email }));
+      const { id, name, email, role } = data.me;
+      dispatch(setUser({ id, name, email, role }));
     } else if (error && !loading) {
       // Only logout if there's an error and query is complete
       console.log("Auth check failed:", error);

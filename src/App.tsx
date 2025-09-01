@@ -8,18 +8,26 @@ import {
 import Login from "./components/Login/login";
 import Signup from "./components/auth/Signup";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import AdminRoute from "./components/auth/AdminRoute";
 import Cart from "./components/cart/Cart";
+import Products from "./components/products/Products";
+import Orders from "./components/orders/Orders";
+import AdminDashboard from "./components/admin/AdminDashboard";
+import Navbar from "./components/common/Navbar";
 import { useAuthInit } from "./hooks/useAuthInit";
 
 function App() {
   const { loading } = useAuthInit();
+
   return (
     <Router>
+      <Navbar />
       <Routes>
-        {/* Default route redirects to /cart (change as needed) */}
-        {/* <Route path="/" element={<Navigate to="/cart" />} /> */}
+        {/* Default route redirects to products */}
+        <Route path="/" element={<Navigate to="/products" />} />
 
-        {/* Auth routes */}
+        {/* Public routes */}
+        <Route path="/products" element={<Products />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
 
@@ -30,6 +38,24 @@ function App() {
             <ProtectedRoute loading={loading}>
               <Cart />
             </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute loading={loading}>
+              <Orders />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Admin routes */}
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute loading={loading}>
+              <AdminDashboard />
+            </AdminRoute>
           }
         />
       </Routes>

@@ -1,0 +1,175 @@
+.imageUpload {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.uploadArea {
+  border: 2px dashed #e1e5e9;
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #f8f9fa;
+
+  &:hover {
+    border-color: #007bff;
+    background: #f0f8ff;
+  }
+
+  &.uploading {
+    border-color: #007bff;
+    background: #f0f8ff;
+    cursor: not-allowed;
+  }
+}
+
+.uploadContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.uploadIcon {
+  width: 48px;
+  height: 48px;
+  color: #6c757d;
+  margin-bottom: 0.5rem;
+}
+
+.uploadText {
+  margin: 0;
+  font-size: 1rem;
+  color: #495057;
+
+  strong {
+    color: #007bff;
+  }
+}
+
+.uploadSubtext {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #6c757d;
+}
+
+.uploadingState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+
+  p {
+    margin: 0;
+    color: #007bff;
+    font-weight: 500;
+  }
+}
+
+.defaultState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #e9ecef;
+  border-top: 2px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.imagePreview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #e1e5e9;
+  border-radius: 8px;
+  background: #f8f9fa;
+}
+
+.previewImage {
+  max-width: 200px;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.imageActions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.changeBtn,
+.removeBtn {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.changeBtn {
+  background: #007bff;
+  color: white;
+
+  &:hover:not(:disabled) {
+    background: #0056b3;
+  }
+}
+
+.removeBtn {
+  background: #dc3545;
+  color: white;
+
+  &:hover:not(:disabled) {
+    background: #c82333;
+  }
+}
+
+@media (max-width: 768px) {
+  .uploadArea {
+    padding: 1.5rem 1rem;
+  }
+
+  .previewImage {
+    max-width: 150px;
+    max-height: 150px;
+  }
+
+  .imageActions {
+    flex-direction: column;
+    width: 100%;
+
+    button {
+      width: 100%;
+    }
+  }
+}

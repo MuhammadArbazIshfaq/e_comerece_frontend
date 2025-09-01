@@ -19,6 +19,8 @@ export const useGetCart = () => {
   });
   const [placeOrder] = useMutation(PLACE_ORDER);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [orderSuccess, setOrderSuccess] = useState<any>(null);
 
   useEffect(() => {
     if (data) {
@@ -31,12 +33,33 @@ export const useGetCart = () => {
 
   const checkout = useCallback(async () => {
     setCheckoutError(null);
+    setOrderSuccess(null);
+    setPlacingOrder(true);
     try {
-      await placeOrder();
-      await refetch();
-      // Optionally: redirect to order history or show success
+      const result = await placeOrder({
+        variables: {
+          input: {},
+        },
+      });
+
+      // Handle the response safely
+      const data = result.data as any;
+      const checkoutResult = data?.checkout;
+
+      if (checkoutResult?.errors?.length) {
+        setCheckoutError(checkoutResult.errors.join(", "));
+      } else if (checkoutResult?.order) {
+        console.log("Order placed successfully:", checkoutResult.order);
+        setOrderSuccess(checkoutResult.order);
+        await refetch();
+        // Optionally: redirect to order history or show success
+        return checkoutResult.order;
+      }
     } catch (err: any) {
+      console.error("Checkout error:", err);
       setCheckoutError(err.message || "Checkout failed");
+    } finally {
+      setPlacingOrder(false);
     }
   }, [placeOrder, refetch]);
 
@@ -47,5 +70,7 @@ export const useGetCart = () => {
     loading,
     error: error?.message || checkoutError,
     checkout,
+    placingOrder,
+    orderSuccess,
   };
 };
