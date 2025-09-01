@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import styles from "./Signup.module.scss";
-import { useSignup } from "../../hooks/useSignup";
+import { useSignup } from "../../../hooks/useSignup";
 
 const Signup: React.FC = () => {
   const [formData, setFormData] = useState({

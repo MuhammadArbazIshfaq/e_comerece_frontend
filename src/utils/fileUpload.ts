@@ -10,9 +10,6 @@ export const uploadImage = async (file: File): Promise<string> => {
     return imageUrl;
   }
 
-  // For production with Rails Active Storage, we'll need to handle this differently
-  // The file will be uploaded as part of the GraphQL mutation
-  // For now, return a preview URL
   const imageUrl = URL.createObjectURL(file);
   return imageUrl;
 };

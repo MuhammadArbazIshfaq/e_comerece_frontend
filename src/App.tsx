@@ -5,8 +5,8 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
-import Login from "./components/Login/login";
-import Signup from "./components/auth/Signup";
+import Login from "./components/auth/Login/login";
+import Signup from "./components/auth/SignUp/Signup";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import AdminRoute from "./components/auth/AdminRoute";
 import Cart from "./components/cart/Cart";

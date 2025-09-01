@@ -1,19 +1,10 @@
-import { useMutation } from "@apollo/client/react";
-import { useNavigate, Link } from "react-router-dom";
-import { ME_QUERY } from "../../apis/me";
-import { useDispatch } from "react-redux";
-import { LOGIN } from "./queries/login";
-import { setUser } from "../../store/authSlice";
-import { showSuccessToast, showErrorToast } from "../common/CustomToast";
+import { Link } from "react-router-dom";
+import { useLogin } from "../../../hooks/useLogin";
 import { useState } from "react";
 import styles from "./login.module.scss";
 
 function Login() {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const [login, { loading }] = useMutation(LOGIN, {
-    refetchQueries: [{ query: ME_QUERY }],
-  });
+  const { login, loading } = useLogin();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -31,38 +22,7 @@ function Login() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
-    if (!formData.email || !formData.password) {
-      showErrorToast("Please fill in all fields");
-      return;
-    }
-
-    try {
-      const res: any = await login({
-        variables: {
-          email: formData.email,
-          password: formData.password,
-        },
-      });
-
-      console.log(res.data?.loginUser?.user, "logged in user");
-
-      if (res.data?.loginUser?.user) {
-        // No need to store token - backend sets HTTP-only cookie automatically
-
-        dispatch(setUser(res.data.loginUser.user));
-        showSuccessToast("Login successful! Welcome back!");
-
-        // Small delay to ensure auth state is set before navigation
-        setTimeout(() => {
-          navigate("/products");
-        }, 100);
-      } else if (res.data?.loginUser?.errors) {
-        showErrorToast(res.data.loginUser.errors.join(", "));
-      }
-    } catch (err: any) {
-      showErrorToast(err.message || "Login failed. Please try again.");
-    }
+    await login(formData);
   };
 
   return (
