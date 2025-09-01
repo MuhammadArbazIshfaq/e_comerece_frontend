@@ -97,27 +97,56 @@
 
 .imagePreview {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 1rem;
   padding: 1rem;
   border: 1px solid #e1e5e9;
   border-radius: 8px;
   background: #f8f9fa;
+  align-items: flex-start;
 }
 
-.previewImage {
-  max-width: 200px;
-  max-height: 200px;
-  object-fit: cover;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.imageActions {
+// Individual image item in the grid
+.imageItem {
+  position: relative;
   display: flex;
-  gap: 0.5rem;
+  flex-direction: column;
   align-items: center;
+
+  .previewImage {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid #e1e5e9;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .imageActions {
+    margin-top: 0.5rem;
+    display: flex;
+    justify-content: center;
+
+    .removeBtn {
+      padding: 0.25rem 0.5rem;
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+
+      &:hover:not(:disabled) {
+        background: #c82333;
+      }
+
+      &:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+      }
+    }
+  }
 }
 
 .changeBtn,
@@ -159,17 +188,56 @@
     padding: 1.5rem 1rem;
   }
 
-  .previewImage {
-    max-width: 150px;
-    max-height: 150px;
+  .imageItem {
+    .previewImage {
+      width: 100px;
+      height: 100px;
+    }
+
+    .imageActions .removeBtn {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.4rem;
+    }
   }
 
-  .imageActions {
-    flex-direction: column;
-    width: 100%;
+  .addMore .addMoreBtn {
+    width: 100px;
+    height: 100px;
+    font-size: 0.7rem;
+  }
+}
 
-    button {
-      width: 100%;
+// Add more button styling
+.addMore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .addMoreBtn {
+    width: 120px;
+    height: 120px;
+    border: 2px dashed #007bff;
+    border-radius: 8px;
+    background: #f0f8ff;
+    color: #007bff;
+    cursor: pointer;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: all 0.3s ease;
+
+    &:hover:not(:disabled) {
+      background: #e6f3ff;
+      border-color: #0056b3;
+    }
+
+    &:disabled {
+      background: #f8f9fa;
+      color: #6c757d;
+      border-color: #e1e5e9;
+      cursor: not-allowed;
     }
   }
 }

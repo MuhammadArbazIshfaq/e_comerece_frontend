@@ -1,29 +1,32 @@
 import React, { useState, useRef } from "react";
-import {
-  uploadImage,
-  validateImageFile,
-  setCurrentImageFile,
-} from "../../utils/fileUpload";
+import { validateImageFile } from "../../utils/fileUpload";
 import styles from "./ImageUpload.module.scss";
 
 interface ImageUploadProps {
-  onImageUpload: (imageUrl: string) => void;
-  onFileSelect?: (file: File | null) => void; // New prop to pass the file
+  onFileSelect?: (files: File[]) => void; // Updated to handle multiple files
   currentImageUrl?: string;
   disabled?: boolean;
+  multiple?: boolean; // Allow multiple file selection
+  maxFiles?: number; // Maximum number of files
 }
 
 const ImageUpload: React.FC<ImageUploadProps> = ({
-  onImageUpload,
   onFileSelect,
   currentImageUrl,
   disabled = false,
+  multiple = true,
+  maxFiles = 5,
 }) => {
-  const [uploading, setUploading] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(
-    currentImageUrl || null
-  );
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Initialize preview if currentImageUrl is provided
+  React.useEffect(() => {
+    if (currentImageUrl && previewUrls.length === 0) {
+      setPreviewUrls([currentImageUrl]);
+    }
+  }, [currentImageUrl]);
 
   const handleFileSelect = async (
     event: React.ChangeEvent<HTMLInputElement>
@@ -40,43 +43,46 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       return;
     }
 
-    setUploading(true);
-    try {
-      // Create preview for the first file
-      const firstFile = validFiles[0];
-      const localPreviewUrl = URL.createObjectURL(firstFile);
-      setPreviewUrl(localPreviewUrl);
+    // Limit files if maxFiles is set
+    const filesToAdd = multiple
+      ? validFiles.slice(0, Math.max(0, maxFiles - selectedFiles.length))
+      : [validFiles[0]];
 
-      // Pass all valid files to parent
-      if (validFiles.length === 1) {
-        onFileSelect?.(validFiles[0]);
-      } else {
-        // For multiple files, we'll pass them one by one or handle differently
-        validFiles.forEach((file) => onFileSelect?.(file));
-      }
-
-      // Upload the first image for preview
-      const imageUrl = await uploadImage(firstFile);
-      onImageUpload(imageUrl);
-
-      // Update preview with the uploaded URL if different
-      if (imageUrl !== localPreviewUrl) {
-        setPreviewUrl(imageUrl);
-      }
-    } catch (error) {
-      console.error("Failed to upload image:", error);
-      alert("Failed to upload image. Please try again.");
-      setPreviewUrl(null);
-      onFileSelect?.(null);
-    } finally {
-      setUploading(false);
+    if (filesToAdd.length === 0) {
+      alert(`Maximum ${maxFiles} files allowed`);
+      return;
     }
+
+    // Create preview URLs
+    const newPreviewUrls = filesToAdd.map((file) => URL.createObjectURL(file));
+
+    const newSelectedFiles = multiple
+      ? [...selectedFiles, ...filesToAdd]
+      : filesToAdd;
+    const newAllPreviewUrls = multiple
+      ? [...previewUrls, ...newPreviewUrls]
+      : newPreviewUrls;
+
+    setSelectedFiles(newSelectedFiles);
+    setPreviewUrls(newAllPreviewUrls);
+
+    // Pass files to parent
+    onFileSelect?.(newSelectedFiles);
   };
 
-  const handleRemoveImage = () => {
-    setPreviewUrl(null);
-    onImageUpload("");
-    onFileSelect?.(null);
+  const handleRemoveFile = (index: number) => {
+    const newSelectedFiles = selectedFiles.filter((_, i) => i !== index);
+    const newPreviewUrls = previewUrls.filter((_, i) => i !== index);
+
+    // Cleanup blob URL
+    if (previewUrls[index] && previewUrls[index].startsWith("blob:")) {
+      URL.revokeObjectURL(previewUrls[index]);
+    }
+
+    setSelectedFiles(newSelectedFiles);
+    setPreviewUrls(newPreviewUrls);
+    onFileSelect?.(newSelectedFiles);
+
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -93,38 +99,41 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
     if (disabled) return;
 
-    const files = Array.from(e.dataTransfer.files);
-    const imageFile = files.find((file) => file.type.startsWith("image/"));
+    const files = Array.from(e.dataTransfer.files).filter((file) =>
+      file.type.startsWith("image/")
+    );
 
-    if (!imageFile) {
-      alert("Please drop an image file");
+    if (files.length === 0) {
+      alert("Please drop image files");
       return;
     }
 
-    if (!validateImageFile(imageFile)) return;
+    const validFiles = files.filter((file) => validateImageFile(file));
+    if (validFiles.length === 0) return;
 
-    setUploading(true);
-    try {
-      const localPreviewUrl = URL.createObjectURL(imageFile);
-      setPreviewUrl(localPreviewUrl);
+    // Limit files if maxFiles is set
+    const filesToAdd = multiple
+      ? validFiles.slice(0, Math.max(0, maxFiles - selectedFiles.length))
+      : [validFiles[0]];
 
-      // Store the file for the mutation
-      onFileSelect?.(imageFile);
-
-      const imageUrl = await uploadImage(imageFile);
-      onImageUpload(imageUrl);
-
-      if (imageUrl !== localPreviewUrl) {
-        setPreviewUrl(imageUrl);
-      }
-    } catch (error) {
-      console.error("Failed to upload image:", error);
-      alert("Failed to upload image. Please try again.");
-      setPreviewUrl(null);
-      onFileSelect?.(null);
-    } finally {
-      setUploading(false);
+    if (filesToAdd.length === 0) {
+      alert(`Maximum ${maxFiles} files allowed`);
+      return;
     }
+
+    // Create preview URLs
+    const newPreviewUrls = filesToAdd.map((file) => URL.createObjectURL(file));
+
+    const newSelectedFiles = multiple
+      ? [...selectedFiles, ...filesToAdd]
+      : filesToAdd;
+    const newAllPreviewUrls = multiple
+      ? [...previewUrls, ...newPreviewUrls]
+      : newPreviewUrls;
+
+    setSelectedFiles(newSelectedFiles);
+    setPreviewUrls(newAllPreviewUrls);
+    onFileSelect?.(newSelectedFiles);
   };
 
   return (
@@ -133,78 +142,79 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         ref={fileInputRef}
         type="file"
         accept="image/*"
-        multiple // Allow multiple file selection
+        multiple={multiple}
         onChange={handleFileSelect}
-        disabled={disabled || uploading}
+        disabled={disabled}
         className={styles.hiddenInput}
         id="image-upload"
       />
 
-      {previewUrl ? (
+      {previewUrls.length > 0 ? (
         <div className={styles.imagePreview}>
-          <img
-            src={previewUrl}
-            alt="Product preview"
-            className={styles.previewImage}
-          />
-          <div className={styles.imageActions}>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={disabled || uploading}
-              className={styles.changeBtn}
-            >
-              {uploading ? "Uploading..." : "Change Image"}
-            </button>
-            <button
-              type="button"
-              onClick={handleRemoveImage}
-              disabled={disabled || uploading}
-              className={styles.removeBtn}
-            >
-              Remove
-            </button>
-          </div>
+          {previewUrls.map((url, index) => (
+            <div key={index} className={styles.imageItem}>
+              <img
+                src={url}
+                alt={`Preview ${index + 1}`}
+                className={styles.previewImage}
+              />
+              <div className={styles.imageActions}>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveFile(index)}
+                  disabled={disabled}
+                  className={styles.removeBtn}
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
+
+          {multiple && selectedFiles.length < maxFiles && (
+            <div className={styles.addMore}>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={disabled}
+                className={styles.addMoreBtn}
+              >
+                Add More Images ({selectedFiles.length}/{maxFiles})
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div
-          className={`${styles.uploadArea} ${
-            uploading ? styles.uploading : ""
-          }`}
+          className={styles.uploadArea}
           onDragOver={handleDragOver}
           onDrop={handleDrop}
-          onClick={() =>
-            !disabled && !uploading && fileInputRef.current?.click()
-          }
+          onClick={() => !disabled && fileInputRef.current?.click()}
         >
           <div className={styles.uploadContent}>
-            {uploading ? (
-              <div className={styles.uploadingState}>
-                <div className={styles.spinner}></div>
-                <p>Uploading image...</p>
-              </div>
-            ) : (
-              <div className={styles.defaultState}>
-                <svg
-                  className={styles.uploadIcon}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                  />
-                </svg>
-                <p className={styles.uploadText}>
-                  <strong>Click to upload</strong> or drag and drop
-                </p>
-                <p className={styles.uploadSubtext}>PNG, JPG, WebP up to 5MB</p>
-              </div>
-            )}
+            <div className={styles.defaultState}>
+              <svg
+                className={styles.uploadIcon}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                />
+              </svg>
+              <p className={styles.uploadText}>
+                <strong>Click to upload</strong> or drag and drop
+              </p>
+              <p className={styles.uploadSubtext}>
+                PNG, JPG, WebP up to 5MB{" "}
+                {multiple ? `(max ${maxFiles} files)` : "(single file)"}
+              </p>
+            </div>
           </div>
         </div>
       )}

@@ -1,29 +1,4 @@
-import IMAGE_UPLOAD_CONFIG, { isDevelopment } from "../config/imageUpload";
-
-export const uploadImage = async (file: File): Promise<string> => {
-  // For Rails Active Storage, we'll return the file object
-  // The actual upload will be handled by the GraphQL mutation
-  if (isDevelopment) {
-    // In development, create a local preview URL
-    const imageUrl = URL.createObjectURL(file);
-    console.warn("Using local URL for development:", imageUrl);
-    return imageUrl;
-  }
-
-  const imageUrl = URL.createObjectURL(file);
-  return imageUrl;
-};
-
-// Store the actual file for the mutation
-let currentImageFile: File | null = null;
-
-export const setCurrentImageFile = (file: File | null) => {
-  currentImageFile = file;
-};
-
-export const getCurrentImageFile = (): File | null => {
-  return currentImageFile;
-};
+import IMAGE_UPLOAD_CONFIG from "../config/imageUpload";
 
 export const validateImageFile = (file: File): boolean => {
   const { allowedTypes, maxFileSize } = IMAGE_UPLOAD_CONFIG.validation;

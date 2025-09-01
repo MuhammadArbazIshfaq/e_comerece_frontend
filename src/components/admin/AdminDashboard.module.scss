@@ -415,10 +415,63 @@
   border-radius: 10px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 
+  // Ensure table doesn't break layout
+  .productsTableLayout {
+    min-width: 800px; // Minimum width to prevent column squashing
+  }
+
   table {
     width: 100%;
     border-collapse: collapse;
     background: white;
+    table-layout: fixed; // Fixed table layout for consistent columns
+
+    // Define specific column widths for products table
+    &.productsTableLayout {
+      th:nth-child(1) {
+        width: 10%;
+      } // Image
+      th:nth-child(2) {
+        width: 15%;
+      } // Name
+      th:nth-child(3) {
+        width: 25%;
+      } // Description
+      th:nth-child(4) {
+        width: 10%;
+      } // Price
+      th:nth-child(5) {
+        width: 8%;
+      } // Stock
+      th:nth-child(6) {
+        width: 17%;
+      } // Categories
+      th:nth-child(7) {
+        width: 15%;
+      } // Actions
+
+      td:nth-child(1) {
+        width: 10%;
+      } // Image
+      td:nth-child(2) {
+        width: 15%;
+      } // Name
+      td:nth-child(3) {
+        width: 25%;
+      } // Description
+      td:nth-child(4) {
+        width: 10%;
+      } // Price
+      td:nth-child(5) {
+        width: 8%;
+      } // Stock
+      td:nth-child(6) {
+        width: 17%;
+      } // Categories
+      td:nth-child(7) {
+        width: 15%;
+      } // Actions
+    }
 
     thead {
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -476,7 +529,18 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-  max-width: 150px;
+  max-width: 100%; // Use full column width
+  overflow: visible; // Ensure content doesn't overflow into next column
+}
+
+.categoryTag {
+  background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .imageCell {
@@ -686,6 +750,10 @@
 .actions {
   display: flex;
   gap: 0.5rem;
+  justify-content: flex-start;
+  align-items: center;
+  white-space: nowrap; // Prevent wrapping that might cause column shift
+  min-width: max-content; // Ensure minimum width for buttons
 
   button,
   select {
@@ -696,6 +764,7 @@
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
+    flex-shrink: 0; // Prevent buttons from shrinking
   }
 }
 

@@ -365,55 +365,14 @@ const ProductsManagement: React.FC = () => {
                     {editingProduct ? "Add New Images:" : "Product Images:"}
                   </h4>
                   <ImageUpload
-                    onImageUpload={(imageUrl) => {
-                      // This is just for preview, actual files are handled separately
-                      console.log("Preview URL:", imageUrl);
-                    }}
-                    onFileSelect={(file) => {
-                      if (file) {
-                        // Check if file is already selected to avoid duplicates
-                        setSelectedImages((prev) => {
-                          const exists = prev.some(
-                            (existing) =>
-                              existing.name === file.name &&
-                              existing.size === file.size
-                          );
-                          return exists ? prev : [...prev, file];
-                        });
-                      }
+                    onFileSelect={(files) => {
+                      // Replace selected images with new files
+                      setSelectedImages(files || []);
                     }}
                     disabled={isCreating || !!isUpdating}
+                    multiple={true}
+                    maxFiles={5}
                   />
-                  {selectedImages.length > 0 && (
-                    <div className={styles.selectedFiles}>
-                      <p>Selected new files: {selectedImages.length}</p>
-                      <ul>
-                        {selectedImages.map((file, index) => (
-                          <li key={index}>
-                            {file.name}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedImages((prev) =>
-                                  prev.filter((_, i) => i !== index)
-                                );
-                              }}
-                              className={styles.removeFileBtn}
-                            >
-                              Remove
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedImages([])}
-                        className={styles.clearAllBtn}
-                      >
-                        Clear All New Images
-                      </button>
-                    </div>
-                  )}
                 </div>
               </div>
               <div className={styles.formGroup}>
@@ -462,7 +421,7 @@ const ProductsManagement: React.FC = () => {
       )}
 
       <div className={styles.productsTable}>
-        <table>
+        <table className={styles.productsTableLayout}>
           <thead>
             <tr>
               <th>Image</th>
