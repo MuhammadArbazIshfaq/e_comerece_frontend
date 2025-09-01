@@ -33,6 +33,7 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       state.user = null;
       state.isLoading = false;
+      // Note: HTTP-only cookies are automatically cleared by backend on logout
     },
     setLoading(state, action: PayloadAction<boolean>) {
       state.isLoading = action.payload;

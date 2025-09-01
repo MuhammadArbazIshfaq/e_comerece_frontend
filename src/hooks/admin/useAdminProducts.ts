@@ -9,9 +9,8 @@ import {
   UPLOAD_PRODUCT_IMAGES,
 } from "../../apis/admin/products";
 import { executeMultipartGraphQL } from "../../utils/graphqlMultipartUpload";
-import { CombinedGraphQLErrors } from "@apollo/client";
 
-type Product = {
+interface Product {
   id: string;
   name: string;
   description: string;
@@ -20,21 +19,56 @@ type Product = {
   imageUrls?: string[]; // Backend uses imageUrls field - should be array
   createdAt?: string;
   updatedAt?: string;
-};
+}
 
-type ProductInput = {
+interface Category {
+  id: string;
+  name: string;
+}
+
+interface ProductInput {
   name: string;
   description: string;
   price: number;
   stock: number;
   images?: File[]; // Array of files for upload
   categoryIds?: number[];
-};
+}
+
+interface ProductsQueryResult {
+  products: Product[];
+}
+
+interface CategoriesQueryResult {
+  categories: Category[];
+}
+
+interface CreateProductResponse {
+  createProduct: {
+    product: Product;
+    errors?: string[];
+  };
+}
+
+interface UpdateProductResponse {
+  updateProduct: {
+    product: Product;
+    errors?: string[];
+  };
+}
+
+interface DeleteProductResponse {
+  deleteProduct: {
+    success: boolean;
+    errors?: string[];
+  };
+}
 
 export const useAdminProducts = () => {
-  const { data, loading, error, refetch } = useQuery(GET_PRODUCTS);
+  const { data, loading, error, refetch } =
+    useQuery<ProductsQueryResult>(GET_PRODUCTS);
   const { data: categoriesData, loading: categoriesLoading } =
-    useQuery(GET_CATEGORIES);
+    useQuery<CategoriesQueryResult>(GET_CATEGORIES);
   const [createProductMutation] = useMutation(CREATE_PRODUCT);
   const [updateProductMutation] = useMutation(UPDATE_PRODUCT);
   const [deleteProductMutation] = useMutation(DELETE_PRODUCT);
@@ -58,12 +92,12 @@ export const useAdminProducts = () => {
         });
 
         console.log("Product creation result:", result);
-        const response = result.data?.createProduct as any;
+        const response = (result.data as CreateProductResponse)?.createProduct;
         if (response?.errors?.length) {
           throw new Error(response.errors.join(", "));
         }
 
-        const createdProduct = response.product;
+        const createdProduct = response?.product;
 
         // Step 2: Upload images if any using custom multipart GraphQL
         if (images && images.length > 0 && createdProduct?.id) {
@@ -171,12 +205,12 @@ export const useAdminProducts = () => {
           },
         });
 
-        const response = result.data?.updateProduct as any;
+        const response = (result.data as UpdateProductResponse)?.updateProduct;
         if (response?.errors?.length) {
           throw new Error(response.errors.join(", "));
         }
 
-        const updatedProduct = response.product;
+        const updatedProduct = response?.product;
 
         // Step 2: Upload new images if any using custom multipart GraphQL
         if (images && images.length > 0 && updatedProduct?.id) {
@@ -269,13 +303,13 @@ export const useAdminProducts = () => {
           },
         });
 
-        const response = result.data?.deleteProduct as any;
+        const response = (result.data as DeleteProductResponse)?.deleteProduct;
         if (response?.errors?.length) {
           throw new Error(response.errors.join(", "));
         }
 
         await refetch();
-        return response.success;
+        return response?.success;
       } catch (error: any) {
         console.error("Failed to delete product:", error);
 

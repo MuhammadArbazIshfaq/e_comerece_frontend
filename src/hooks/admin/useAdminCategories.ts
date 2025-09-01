@@ -7,12 +7,43 @@ import {
   DELETE_CATEGORY,
 } from "../../apis/admin/products";
 
-type CategoryInput = {
+interface Category {
+  id: string;
   name: string;
-};
+}
+
+interface CategoryInput {
+  name: string;
+}
+
+interface CategoriesQueryResult {
+  categories: Category[];
+}
+
+interface CreateCategoryResponse {
+  createCategory: {
+    category: Category;
+    errors?: string[];
+  };
+}
+
+interface UpdateCategoryResponse {
+  updateCategory: {
+    category: Category;
+    errors?: string[];
+  };
+}
+
+interface DeleteCategoryResponse {
+  deleteCategory: {
+    success: boolean;
+    errors?: string[];
+  };
+}
 
 export const useAdminCategories = () => {
-  const { data, loading, error, refetch } = useQuery(GET_CATEGORIES);
+  const { data, loading, error, refetch } =
+    useQuery<CategoriesQueryResult>(GET_CATEGORIES);
   const [createCategoryMutation] = useMutation(CREATE_CATEGORY);
   const [updateCategoryMutation] = useMutation(UPDATE_CATEGORY);
   const [deleteCategoryMutation] = useMutation(DELETE_CATEGORY);
@@ -31,15 +62,15 @@ export const useAdminCategories = () => {
           },
         });
 
-        const response = result.data as any;
-        const createResult = response?.createCategory;
+        const response = (result.data as CreateCategoryResponse)
+          ?.createCategory;
 
-        if (createResult?.errors?.length) {
-          throw new Error(createResult.errors.join(", "));
+        if (response?.errors?.length) {
+          throw new Error(response.errors.join(", "));
         }
 
         await refetch();
-        return createResult.category;
+        return response?.category;
       } catch (error: any) {
         console.error("Failed to create category:", error);
         throw error;
@@ -60,15 +91,15 @@ export const useAdminCategories = () => {
           },
         });
 
-        const response = result.data as any;
-        const updateResult = response?.updateCategory;
+        const response = (result.data as UpdateCategoryResponse)
+          ?.updateCategory;
 
-        if (updateResult?.errors?.length) {
-          throw new Error(updateResult.errors.join(", "));
+        if (response?.errors?.length) {
+          throw new Error(response.errors.join(", "));
         }
 
         await refetch();
-        return updateResult.category;
+        return response?.category;
       } catch (error: any) {
         console.error("Failed to update category:", error);
         throw error;
@@ -89,15 +120,15 @@ export const useAdminCategories = () => {
           },
         });
 
-        const response = result.data as any;
-        const deleteResult = response?.deleteCategory;
+        const response = (result.data as DeleteCategoryResponse)
+          ?.deleteCategory;
 
-        if (deleteResult?.errors?.length) {
-          throw new Error(deleteResult.errors.join(", "));
+        if (response?.errors?.length) {
+          throw new Error(response.errors.join(", "));
         }
 
         await refetch();
-        return deleteResult.success;
+        return response?.success;
       } catch (error: any) {
         console.error("Failed to delete category:", error);
         throw error;

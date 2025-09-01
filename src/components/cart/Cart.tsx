@@ -9,7 +9,12 @@ const Cart: React.FC = () => {
   const { updateQuantity, removeItem, updating } = useUpdateCart();
 
   if (loading) return <div className={styles.loading}>Loading cart...</div>;
-  if (error) return <div className={styles.error}>{error}</div>;
+  if (
+    error &&
+    error.includes("Cannot return null for non-nullable field Cart")
+  ) {
+    return "Your cart seems to be empty or invalid. Please add items before checkout.";
+  }
 
   // Show success message when order is placed
   if (orderSuccess) {

@@ -1,21 +1,16 @@
 import { useState, useCallback, useEffect } from "react";
 import { useQuery, useMutation } from "@apollo/client/react";
-import { useSelector } from "react-redux";
 import { GET_CART, PLACE_ORDER } from "../apis/cart";
-import type { RootState } from "../store/store";
 
 type GetCartData = {
   myCart: any; // Replace 'any' with your actual cart type if available
 };
 
 export const useGetCart = () => {
-  const isAuthenticated = useSelector(
-    (state: RootState) => state.auth.isAuthenticated
-  );
   const { data, loading, error, refetch } = useQuery<GetCartData>(GET_CART, {
     fetchPolicy: "cache-and-network",
     errorPolicy: "all",
-    skip: !isAuthenticated, // Only run query if authenticated
+    // Don't skip - let the HTTP-only cookie handle authentication
   });
   const [placeOrder] = useMutation(PLACE_ORDER);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);

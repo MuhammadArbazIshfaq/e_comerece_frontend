@@ -1,7 +1,5 @@
 import { useQuery } from "@apollo/client/react";
-import { useSelector } from "react-redux";
 import { GET_ORDERS } from "../apis/orders";
-import type { RootState } from "../store/store";
 
 type Order = {
   id: string;
@@ -24,22 +22,27 @@ type GetOrdersData = {
 };
 
 export const useGetOrders = () => {
-  const isAuthenticated = useSelector(
-    (state: RootState) => state.auth.isAuthenticated
-  );
-
   const { data, loading, error, refetch } = useQuery<GetOrdersData>(
     GET_ORDERS,
     {
-      skip: !isAuthenticated,
       fetchPolicy: "cache-and-network",
+      errorPolicy: "all",
     }
   );
+
+  // Better error handling
+  const errorMessage = error?.message;
+  const isAuthError =
+    errorMessage?.includes("not authenticated") ||
+    errorMessage?.includes("unauthorized") ||
+    (error as any)?.graphQLErrors?.some(
+      (err: any) => err.extensions?.code === "UNAUTHENTICATED"
+    );
 
   return {
     orders: data?.myOrders || [],
     loading,
-    error: error?.message,
+    error: isAuthError ? "Please log in to view your orders" : errorMessage,
     refetch,
   };
 };

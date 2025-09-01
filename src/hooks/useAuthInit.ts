@@ -16,19 +16,39 @@ type MeData = {
 export const useAuthInit = () => {
   const dispatch = useDispatch();
   const { data, error, loading } = useQuery<MeData>(ME_QUERY, {
-    fetchPolicy: "network-only",
+    fetchPolicy: "cache-and-network",
+    errorPolicy: "all", // Continue even if there are errors
+    // Always run the query - HTTP-only cookies will be sent automatically
   });
 
   useEffect(() => {
+    if (loading) {
+      dispatch(setLoading(true));
+      return;
+    }
+
     if (data?.me) {
       const { id, name, email, role } = data.me;
       dispatch(setUser({ id, name, email, role }));
-    } else if (error && !loading) {
-      // Only logout if there's an error and query is complete
+    } else if (error) {
+      // Only logout if there's a network error or auth error
       console.log("Auth check failed:", error);
-      dispatch(logout());
-    } else if (!loading && !data?.me && !error) {
-      // Query completed but no user found
+      // Check if the error is actually an authentication error
+      if (
+        (error as any).networkError ||
+        (error as any).graphQLErrors?.some(
+          (err: any) =>
+            err.extensions?.code === "UNAUTHENTICATED" ||
+            err.message.includes("not authenticated")
+        )
+      ) {
+        dispatch(logout());
+      } else {
+        // For other errors, just stop loading but keep current auth state
+        dispatch(setLoading(false));
+      }
+    } else {
+      // Query completed but no user found - user is not authenticated
       dispatch(logout());
     }
   }, [data, error, loading, dispatch]);
