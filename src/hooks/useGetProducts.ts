@@ -1,6 +1,12 @@
 import { useState, useCallback } from "react";
 import { useQuery, useMutation } from "@apollo/client/react";
+import { useSelector } from "react-redux";
 import { GET_PRODUCTS, ADD_TO_CART } from "../apis/products";
+import type { RootState } from "../store/store";
+import {
+  showSuccessToast,
+  showErrorToast,
+} from "../components/common/CustomToast";
 
 type Product = {
   id: string;
@@ -21,6 +27,9 @@ export const useGetProducts = () => {
   const [addToCartMutation] = useMutation(ADD_TO_CART);
   const [addingToCart, setAddingToCart] = useState<string | null>(null);
 
+  // Get authentication status from Redux store
+  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+
   const addToCart = useCallback(
     async (productId: string) => {
       console.log(
@@ -31,6 +40,13 @@ export const useGetProducts = () => {
 
       if (!productId) {
         console.error("Product ID is required");
+        showErrorToast("Product ID is required");
+        return;
+      }
+
+      // Check if user is authenticated
+      if (!isAuthenticated) {
+        showErrorToast("Please login to add items to your cart");
         return;
       }
 
@@ -48,14 +64,18 @@ export const useGetProducts = () => {
           variables,
         });
         console.log("Product added to cart successfully");
+        showSuccessToast("Product added to cart successfully!");
       } catch (err: any) {
         console.error("Failed to add to cart:", err);
-        // Optionally show error message
+
+        // Show user-friendly error message
+        const errorMessage = err.message || "Failed to add product to cart";
+        showErrorToast(errorMessage);
       } finally {
         setAddingToCart(null);
       }
     },
-    [addToCartMutation]
+    [addToCartMutation, isAuthenticated]
   );
 
   return {

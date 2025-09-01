@@ -1,0 +1,31 @@
+/* Clean index.css for custom toast implementation */
+
+/* Custom toast animations */
+.react-hot-toast-enter {
+  animation: react-hot-toast-enter 0.35s ease-out;
+}
+
+.react-hot-toast-exit {
+  animation: react-hot-toast-exit 0.4s ease-in forwards;
+}
+
+@keyframes react-hot-toast-enter {
+  from {
+    transform: translate3d(0, -200%, 0) scale(0.6);
+    opacity: 0.5;
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes react-hot-toast-exit {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -150%, 0) scale(0.6);
+  }
+}

@@ -43,6 +43,38 @@ export const useAdminOrders = () => {
 
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
 
+  // Calculate statistics from order data if backend doesn't provide them
+  const calculateStats = (orders: any[]) => {
+    if (!orders || orders.length === 0) {
+      return {
+        totalOrders: 0,
+        totalRevenue: 0,
+        pendingOrders: 0,
+        completedOrders: 0,
+        cancelledOrders: 0,
+      };
+    }
+
+    return {
+      totalOrders: orders.length,
+      totalRevenue: orders.reduce(
+        (sum, order) => sum + (parseFloat(order.total) || 0),
+        0
+      ),
+      pendingOrders: orders.filter((order) => order.status === "pending")
+        .length,
+      completedOrders: orders.filter((order) =>
+        ["completed", "delivered"].includes(order.status)
+      ).length,
+      cancelledOrders: orders.filter((order) => order.status === "cancelled")
+        .length,
+    };
+  };
+
+  // Use backend stats if available, otherwise calculate from orders
+  const finalStats =
+    statsData?.orderStats || calculateStats(ordersData?.adminOrders || []);
+
   const updateOrderStatus = useCallback(
     async (orderId: string, status: OrderStatus) => {
       setIsUpdating(orderId);
@@ -74,7 +106,7 @@ export const useAdminOrders = () => {
 
   return {
     orders: ordersData?.adminOrders || [],
-    orderStats: statsData?.orderStats,
+    orderStats: finalStats,
     loading: ordersLoading || statsLoading,
     error: ordersError?.message || statsError?.message,
     refetch,

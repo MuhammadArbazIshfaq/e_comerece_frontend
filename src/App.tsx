@@ -15,6 +15,7 @@ import Orders from "./components/orders/Orders";
 import AdminDashboard from "./components/admin/AdminDashboard";
 import Navbar from "./components/common/Navbar";
 import { useAuthInit } from "./hooks/useAuthInit";
+import { Toaster } from "react-hot-toast";
 
 function App() {
   const { loading } = useAuthInit();
@@ -59,6 +60,17 @@ function App() {
           }
         />
       </Routes>
+
+      {/* Toast notifications */}
+      <Toaster
+        position="top-right"
+        reverseOrder={false}
+        gutter={8}
+        containerStyle={{
+          top: 20,
+          right: 20,
+        }}
+      />
     </Router>
   );
 }

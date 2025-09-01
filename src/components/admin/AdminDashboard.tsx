@@ -10,6 +10,8 @@ const AdminDashboard: React.FC = () => {
     "overview" | "products" | "categories" | "orders"
   >("overview");
   const { orderStats } = useAdminOrders();
+  const { products } = useAdminProducts();
+  const { categories } = useAdminCategories();
 
   return (
     <div className={styles.container}>
@@ -55,31 +57,105 @@ const AdminDashboard: React.FC = () => {
         {activeTab === "overview" && (
           <div className={styles.overview}>
             <h2>Dashboard Overview</h2>
+
+            {/* Orders Statistics */}
+            <div className={styles.sectionTitle}>
+              <h3>Orders & Revenue</h3>
+            </div>
             <div className={styles.statsGrid}>
               <div className={styles.statCard}>
                 <h3>Total Orders</h3>
                 <p className={styles.statNumber}>
                   {orderStats?.totalOrders || 0}
                 </p>
+                <span className={styles.statLabel}>All time</span>
               </div>
               <div className={styles.statCard}>
                 <h3>Total Revenue</h3>
                 <p className={styles.statNumber}>
-                  ${orderStats?.totalRevenue || 0}
+                  ${orderStats?.totalRevenue?.toLocaleString() || 0}
                 </p>
+                <span className={styles.statLabel}>All time</span>
               </div>
               <div className={styles.statCard}>
                 <h3>Pending Orders</h3>
                 <p className={styles.statNumber}>
                   {orderStats?.pendingOrders || 0}
                 </p>
+                <span className={styles.statLabel}>Awaiting processing</span>
               </div>
               <div className={styles.statCard}>
                 <h3>Completed Orders</h3>
                 <p className={styles.statNumber}>
                   {orderStats?.completedOrders || 0}
                 </p>
+                <span className={styles.statLabel}>Successfully delivered</span>
               </div>
+              <div className={styles.statCard}>
+                <h3>Cancelled Orders</h3>
+                <p className={styles.statNumber}>
+                  {orderStats?.cancelledOrders || 0}
+                </p>
+                <span className={styles.statLabel}>Cancelled by users</span>
+              </div>
+            </div>
+
+            {/* Products & Categories Statistics */}
+            <div className={styles.sectionTitle}>
+              <h3>Inventory & Catalog</h3>
+            </div>
+            <div className={styles.statsGrid}>
+              <div className={styles.statCard}>
+                <h3>Total Products</h3>
+                <p className={styles.statNumber}>{products?.length || 0}</p>
+                <span className={styles.statLabel}>Active products</span>
+              </div>
+              <div className={styles.statCard}>
+                <h3>Total Categories</h3>
+                <p className={styles.statNumber}>{categories?.length || 0}</p>
+                <span className={styles.statLabel}>Product categories</span>
+              </div>
+              <div className={styles.statCard}>
+                <h3>Low Stock Items</h3>
+                <p className={styles.statNumber}>
+                  {products?.filter((product: any) => product.stock < 10)
+                    .length || 0}
+                </p>
+                <span className={styles.statLabel}>Less than 10 units</span>
+              </div>
+              <div className={styles.statCard}>
+                <h3>Out of Stock</h3>
+                <p className={styles.statNumber}>
+                  {products?.filter((product: any) => product.stock === 0)
+                    .length || 0}
+                </p>
+                <span className={styles.statLabel}>Needs restocking</span>
+              </div>
+            </div>
+
+            {/* Quick Actions */}
+            <div className={styles.sectionTitle}>
+              <h3>Quick Actions</h3>
+            </div>
+            <div className={styles.quickActions}>
+              <button
+                className={styles.actionBtn}
+                onClick={() => setActiveTab("products")}
+              >
+                Manage Products
+              </button>
+              <button
+                className={styles.actionBtn}
+                onClick={() => setActiveTab("orders")}
+              >
+                View Orders
+              </button>
+              <button
+                className={styles.actionBtn}
+                onClick={() => setActiveTab("categories")}
+              >
+                Manage Categories
+              </button>
             </div>
           </div>
         )}
@@ -181,7 +257,8 @@ const ProductsManagement: React.FC = () => {
       } catch (error: any) {
         console.error("Failed to delete product:", error);
         // Show user-friendly error message
-        const errorMessage = error.message || "Failed to delete product. Please try again.";
+        const errorMessage =
+          error.message || "Failed to delete product. Please try again.";
         alert(`Error: ${errorMessage}`);
       }
     }

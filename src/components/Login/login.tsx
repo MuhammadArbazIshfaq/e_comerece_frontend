@@ -1,25 +1,38 @@
 import { useMutation } from "@apollo/client/react";
+import { useNavigate } from "react-router-dom";
 import { ME_QUERY } from "../../apis/me";
 import { useDispatch } from "react-redux";
 import { LOGIN } from "./queries/login";
 import { setUser } from "../../store/authSlice";
+import { showSuccessToast, showErrorToast } from "../common/CustomToast";
 import "./login.module.scss";
 
 function Login() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [login, { loading, error }] = useMutation(LOGIN, {
     refetchQueries: [{ query: ME_QUERY }],
   });
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const email = form.get("email") as string;
     const password = form.get("password") as string;
 
-    const res: any = await login({ variables: { email, password } });
-    console.log(res.data?.loginUser?.user, "logged in user");
-    if (res.data?.loginUser?.user) {
-      dispatch(setUser(res.data.loginUser.user));
+    try {
+      const res: any = await login({ variables: { email, password } });
+      console.log(res.data?.loginUser?.user, "logged in user");
+
+      if (res.data?.loginUser?.user) {
+        dispatch(setUser(res.data.loginUser.user));
+        showSuccessToast("Login successful! Welcome back!");
+        navigate("/products"); // Redirect to products page
+      } else if (res.data?.loginUser?.errors) {
+        showErrorToast(res.data.loginUser.errors.join(", "));
+      }
+    } catch (err: any) {
+      showErrorToast(err.message || "Login failed. Please try again.");
     }
   };
 

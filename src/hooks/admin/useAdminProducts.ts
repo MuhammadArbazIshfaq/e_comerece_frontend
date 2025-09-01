@@ -278,22 +278,26 @@ export const useAdminProducts = () => {
         return response.success;
       } catch (error: any) {
         console.error("Failed to delete product:", error);
-        
+
         // Handle foreign key constraint violations
-        if (error.message?.includes('foreign key constraint') || 
-            error.message?.includes('ForeignKeyViolation') ||
-            error.message?.includes('still referenced')) {
+        if (
+          error.message?.includes("foreign key constraint") ||
+          error.message?.includes("ForeignKeyViolation") ||
+          error.message?.includes("still referenced")
+        ) {
           throw new Error(
             "Cannot delete this product because it's associated with categories. Please remove the product from all categories first, or contact your administrator."
           );
         }
-        
+
         // Handle other GraphQL errors
         if (error.graphQLErrors?.length) {
-          const errorMessages = error.graphQLErrors.map((err: any) => err.message);
+          const errorMessages = error.graphQLErrors.map(
+            (err: any) => err.message
+          );
           throw new Error(errorMessages.join(", "));
         }
-        
+
         throw error;
       } finally {
         setIsDeleting(null);

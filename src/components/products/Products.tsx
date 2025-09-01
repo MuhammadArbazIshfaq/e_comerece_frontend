@@ -3,7 +3,8 @@ import { useGetProducts } from "../../hooks/useGetProducts";
 import styles from "./Products.module.scss";
 
 const Products: React.FC = () => {
-  const { products, loading, error, addToCart } = useGetProducts();
+  const { products, loading, error, addToCart, addingToCart } =
+    useGetProducts();
 
   if (loading) return <div className={styles.loading}>Loading products...</div>;
   if (error) return <div className={styles.error}>{error}</div>;
@@ -33,9 +34,13 @@ const Products: React.FC = () => {
               <button
                 className={styles.addToCartBtn}
                 onClick={() => addToCart(product.id)}
-                disabled={product.stock === 0}
+                disabled={product.stock === 0 || addingToCart === product.id}
               >
-                {product.stock === 0 ? "Out of Stock" : "Add to Cart"}
+                {addingToCart === product.id
+                  ? "Adding..."
+                  : product.stock === 0
+                  ? "Out of Stock"
+                  : "Add to Cart"}
               </button>
             </div>
           </div>
