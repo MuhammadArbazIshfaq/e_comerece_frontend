@@ -136,3 +136,24 @@ export const UPLOAD_PRODUCT_IMAGES = gql`
     }
   }
 `;
+
+// Upload product images query string (for multipart upload)
+export const UPLOAD_PRODUCT_IMAGES_QUERY = `
+  mutation UploadProductImages($productId: ID!, $images: [Upload!]!) { 
+    uploadProductImages(input: { productId: $productId, images: $images }) { 
+      product { 
+        id 
+        name 
+        description
+        price
+        stock
+        imageUrls 
+        categories {
+          id
+          name
+        }
+      } 
+      errors 
+    }
+  }
+`;

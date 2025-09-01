@@ -6,9 +6,12 @@ import {
   CREATE_PRODUCT,
   UPDATE_PRODUCT,
   DELETE_PRODUCT,
-  UPLOAD_PRODUCT_IMAGES,
 } from "../../apis/admin/products";
-import { executeMultipartGraphQL } from "../../utils/graphqlMultipartUpload";
+import { useImageUpload } from "./useImageUpload";
+import {
+  showSuccessToast,
+  showWarningToast,
+} from "../../components/common/CustomToast";
 
 interface Product {
   id: string;
@@ -72,7 +75,9 @@ export const useAdminProducts = () => {
   const [createProductMutation] = useMutation(CREATE_PRODUCT);
   const [updateProductMutation] = useMutation(UPDATE_PRODUCT);
   const [deleteProductMutation] = useMutation(DELETE_PRODUCT);
-  const [uploadProductImagesMutation] = useMutation(UPLOAD_PRODUCT_IMAGES);
+
+  // Use the image upload hook
+  const { uploadImages, isUploading } = useImageUpload();
 
   const [isCreating, setIsCreating] = useState(false);
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
@@ -99,85 +104,23 @@ export const useAdminProducts = () => {
 
         const createdProduct = response?.product;
 
-        // Step 2: Upload images if any using custom multipart GraphQL
+        // Step 2: Upload images if any using the upload hook
         if (images && images.length > 0 && createdProduct?.id) {
-          try {
-            console.log("Uploading images for product:", createdProduct.id);
-            console.log("Images to upload:", images);
+          const uploadResult = await uploadImages(createdProduct.id, images);
 
-            const uploadResult = await executeMultipartGraphQL(
-              "http://localhost:3000/graphql",
-              {
-                query: `
-                  mutation ($productId: ID!, $images: [Upload!]!) { 
-                    uploadProductImages(input: { productId: $productId, images: $images }) { 
-                      product { 
-                        id 
-                        name 
-                        imageUrls 
-                      } 
-                      errors 
-                    }
-                  }
-                `,
-                variables: {
-                  productId: createdProduct.id,
-                  images: images,
-                },
-              }
+          if (uploadResult.success) {
+            showSuccessToast(
+              `Product created successfully with ${images.length} image(s)!`
             );
-
-            console.log("Image upload result:", uploadResult);
-
-            if (uploadResult.errors) {
-              console.error("GraphQL errors:", uploadResult.errors);
-              // Log detailed error information
-              uploadResult.errors.forEach((error: any, index: number) => {
-                console.error(`Error ${index}:`, error.message);
-                if (error.locations) {
-                  console.error(`  Locations:`, error.locations);
-                }
-                if (error.extensions) {
-                  console.error(`  Extensions:`, error.extensions);
-                }
-              });
-            }
-
-            const uploadResponse = uploadResult.data?.uploadProductImages;
-            console.log("Upload response:", uploadResponse);
-
-            if (uploadResponse?.errors?.length) {
-              console.warn(
-                "Image upload failed:",
-                uploadResponse.errors.join(", ")
-              );
-            } else if (uploadResponse?.product) {
-              console.log(
-                "Images uploaded successfully:",
-                uploadResponse.product.imageUrls
-              );
-              console.log("Full product with images:", uploadResponse.product);
-
-              // Also check what type imageUrls is
-              console.log(
-                "imageUrls type:",
-                typeof uploadResponse.product.imageUrls
-              );
-              console.log(
-                "imageUrls is array:",
-                Array.isArray(uploadResponse.product.imageUrls)
-              );
-
-              // Force a refetch to get updated product list with images
-              console.log("Refetching products to get updated data...");
-              await refetch();
-            } else {
-              console.warn("No product data in upload response");
-            }
-          } catch (uploadError) {
-            console.error("Image upload failed:", uploadError);
-            // Don't throw error as product was created successfully
+          } else {
+            showWarningToast(
+              `Product created but image upload failed: ${
+                uploadResult.errors?.join(", ") || "Unknown error"
+              }`
+            );
           }
+        } else {
+          showSuccessToast("Product created successfully!");
         }
 
         await refetch();
@@ -189,7 +132,7 @@ export const useAdminProducts = () => {
         setIsCreating(false);
       }
     },
-    [createProductMutation, uploadProductImagesMutation, refetch]
+    [createProductMutation, uploadImages, refetch]
   );
 
   const updateProduct = useCallback(
@@ -212,73 +155,23 @@ export const useAdminProducts = () => {
 
         const updatedProduct = response?.product;
 
-        // Step 2: Upload new images if any using custom multipart GraphQL
+        // Step 2: Upload new images if any using the upload hook
         if (images && images.length > 0 && updatedProduct?.id) {
-          try {
-            console.log(
-              "Uploading images for updated product:",
-              updatedProduct.id
+          const uploadResult = await uploadImages(updatedProduct.id, images);
+
+          if (uploadResult.success) {
+            showSuccessToast(
+              `Product updated successfully with ${images.length} new image(s)!`
             );
-            console.log("Images to upload:", images);
-
-            const uploadResult = await executeMultipartGraphQL(
-              "http://localhost:3000/graphql",
-              {
-                query: `
-                  mutation ($productId: ID!, $images: [Upload!]!) { 
-                    uploadProductImages(input: { productId: $productId, images: $images }) { 
-                      product { 
-                        id 
-                        name 
-                        imageUrls 
-                      } 
-                      errors 
-                    }
-                  }
-                `,
-                variables: {
-                  productId: updatedProduct.id,
-                  images: images,
-                },
-              }
+          } else {
+            showWarningToast(
+              `Product updated but image upload failed: ${
+                uploadResult.errors?.join(", ") || "Unknown error"
+              }`
             );
-
-            console.log("Image upload result for update:", uploadResult);
-
-            if (uploadResult.errors) {
-              console.error("GraphQL errors:", uploadResult.errors);
-              // Log detailed error information
-              uploadResult.errors.forEach((error: any, index: number) => {
-                console.error(`Error ${index}:`, error.message);
-                if (error.locations) {
-                  console.error(`  Locations:`, error.locations);
-                }
-                if (error.extensions) {
-                  console.error(`  Extensions:`, error.extensions);
-                }
-              });
-            }
-
-            const uploadResponse = uploadResult.data?.uploadProductImages;
-            console.log("Upload response for update:", uploadResponse);
-
-            if (uploadResponse?.errors?.length) {
-              console.warn(
-                "Image upload failed during update:",
-                uploadResponse.errors.join(", ")
-              );
-            } else if (uploadResponse?.product) {
-              console.log(
-                "Images uploaded successfully during update:",
-                uploadResponse.product.imageUrls
-              );
-            } else {
-              console.warn("No product data in upload response during update");
-            }
-          } catch (uploadError) {
-            console.error("Image upload failed during update:", uploadError);
-            // Don't throw error as product was updated successfully
           }
+        } else {
+          showSuccessToast("Product updated successfully!");
         }
 
         await refetch();
@@ -290,7 +183,7 @@ export const useAdminProducts = () => {
         setIsUpdating(null);
       }
     },
-    [updateProductMutation, refetch]
+    [updateProductMutation, uploadImages, refetch]
   );
 
   const deleteProduct = useCallback(
@@ -352,5 +245,6 @@ export const useAdminProducts = () => {
     isCreating,
     isUpdating,
     isDeleting,
+    isUploading, // Include image upload state
   };
 };
